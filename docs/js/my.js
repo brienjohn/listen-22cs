@@ -325,7 +325,7 @@
       + '<span class="rs-n">' + (x.done ? '已完成 · ' : '已聽 ') + x.n + ' / ' + x.t + ' ' + esc(x.u) + '<em>' + pct + '%</em></span></span>' + CHEV + '</a></li>';
   }
   /* V18.3.3 /me rows: banner fills the left of the card edge to edge (top / bottom / left), cropped around each series' subject */
-  var FOCUS = { emerge: 88, fireball: 78, gima: 70, gma: 80, grammy: 85, mama: 68, megaport: 72, mercury: 66, pitchfork: 78, rollingstone: 74, vagabond: 76 };
+  var FOCUS = { emerge: 88, fireball: 78, gima: 70, gma: 80, grammy: 85, mama: 68, megaport: 72, mercury: 66, pitchfork: 78, rollingstone: 74, vagabond: 76, wire: 70 };
   function resumeCompact(x) {
     var pf = x.t ? Math.min(100, Math.round(x.n / x.t * 1000) / 10) : 0, slug = x.p.split('/')[1] || '';
     return '<li><a class="rs-card" href="' + esc(x.p) + '" aria-label="' + esc(x.title + '，已聽 ' + x.n + ' / ' + x.t) + '">'
