@@ -55,8 +55,58 @@
     if (on) { L.h[id] = now; if (L.x) delete L.x[id]; if (info.img) L.c.unshift(info.img); L.c = L.c.slice(0, 5); }
     else { delete L.h[id]; (L.x || (L.x = {}))[id] = now; }
     L.at = now;
+    linkWorks(d);
     save(d);
   }
+
+  /* ---------- V20 同一作品一起打勾: /js/works.json (build_hub.py) lists every work with more than one card, across lists and
+     inside one list. Per work the newest event wins: the latest tick anywhere vs the latest explicit un-tick (x) anywhere, a removal
+     winning a tie. Ticks / un-ticks are copied to every card of the work, with the same timestamp, so merging two devices stays stable.
+     Clearing a whole list (cl) is NOT copied: it only keeps that list's cards off until the work is ticked again somewhere. */
+  var WG = null, WM = null, WLOAD = false, linking = false;
+  function loadWorks() {
+    if (WLOAD || !window.fetch) return; WLOAD = true;
+    fetch('/js/works.json?v=e6043f7e').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) {
+      if (!j || !j.p || !j.g) return;
+      WM = {}; j.p.forEach(function (p, i) { WM[p] = j.m[i] || []; });
+      WG = j.g.map(function (g) { return g.map(function (m) { var p = j.p[m[0]], im = m[2] || ''; return { p: p, id: String(m[1]), img: im && im.charAt(0) !== '/' ? p + im : im }; }); });
+      relink();
+    });
+  }
+  function linkWorks(d) {  // mutates d; true when something changed
+    if (!WG) return false;
+    var ch = false;
+    WG.forEach(function (g) {
+      var H = 0, R = 0;
+      g.forEach(function (m) { var L = d.lists[m.p]; if (!L) return; var h = +(L.h && L.h[m.id]) || 0, x = +(L.x && L.x[m.id]) || 0; if (h > H) H = h; if (x > R) R = x; });
+      if (!H) return;
+      g.forEach(function (m) {
+        var L = d.lists[m.p], has = !!(L && L.h && L.h[m.id]);
+        if (H > R) {
+          if (has || (L && +L.cl >= H)) return;
+          if (!L) { var mt = (WM && WM[m.p]) || []; L = d.lists[m.p] = { h: {}, t: mt[1] || 0, title: mt[0] || m.p }; if (mt[2]) L.u = mt[2]; }
+          if (!L.h || typeof L.h !== 'object') L.h = {};
+          L.h[m.id] = H; if (L.x) delete L.x[m.id];
+          if (m.img) { L.c = (L.c || []).filter(function (u) { return u !== m.img; }); L.c.unshift(m.img); L.c = L.c.slice(0, 5); }
+          if (H > (+L.at || 0)) L.at = H;
+          ch = true;
+        } else if (has) {
+          delete L.h[m.id]; (L.x || (L.x = {}))[m.id] = R;
+          L.c = (L.c || []).filter(function (u) { return u !== m.img; });
+          ch = true;
+        }
+      });
+    });
+    return ch;
+  }
+  function relink() {  // after works.json arrives, an import or a sync merge
+    if (linking || !WG) return;
+    linking = true;
+    try { var d = load(); if (linkWorks(d)) save(d); } finally { linking = false; }
+  }
+  subs.push(relink);
+  loadWorks();
+
   function clearList(path) {  // keep the list's entry with a clear time, so an older copy can't refill it on merge
     var d = load(), L = d.lists[path]; if (!L) return;
     L.h = {}; delete L.x; L.c = []; L.cl = L.at = Date.now();
