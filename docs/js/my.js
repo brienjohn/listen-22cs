@@ -66,7 +66,7 @@
   var WG = null, WM = null, WLOAD = false, linking = false;
   function loadWorks() {
     if (WLOAD || !window.fetch) return; WLOAD = true;
-    fetch('/js/works.json?v=544d7e60').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) {
+    fetch('/js/works.json?v=84df008f').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) {
       if (!j || !j.p || !j.g) return;
       WM = {}; j.p.forEach(function (p, i) { WM[p] = j.m[i] || []; });
       WG = j.g.map(function (g) { return g.map(function (m) { var p = j.p[m[0]], im = m[2] || ''; return { p: p, id: String(m[1]), img: im && im.charAt(0) !== '/' ? p + im : im }; }); });
