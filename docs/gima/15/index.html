@@ -1007,6 +1007,7 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="15.5" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="15.5" cy="8.5" r=".9" fill="currentColor"/><circle cx="8.5" cy="15.5" r=".9" fill="currentColor"/></symbol>
   <symbol id="i-dd" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></symbol>
+  <symbol id="i-bc" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.6" fill="#1da0c3"/><path d="M4.5 16.5 9.2 7.5h10.3l-4.7 9z" fill="#fff"/></symbol>
   <symbol id="i-kk" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.6" fill="#09cef6"/><path d="M8 6.5v11M8 12.2l6.2-5.7M10.4 10.1l5.4 7.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-ytm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#ff0033"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M10.2 9.2v5.6l4.8-2.8z" fill="#fff"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-5.5"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8l-7.3 7.3-3.6.9.9-3.6z"/></symbol>
@@ -1298,11 +1299,11 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
    "l22-platform" (sp | am | yt | kk; the old value ytm is read as yt; none = automatic:
    the first available in the site's usual order). A missing preferred platform never falls through silently: the button says 「改用 …」. */
 (function(){
-  const KEY='l22-platform', ORDER=['sp','am','yt','kk'];
-  const PN={sp:['Spotify','i-sp'],am:['Apple Music','i-am'],yt:['YouTube','i-yt'],kk:['KKBOX','i-kk']};
+  const KEY='l22-platform', ORDER=['sp','am','yt','kk','bc'];
+  const PN={sp:['Spotify','i-sp'],am:['Apple Music','i-am'],yt:['YouTube','i-yt'],kk:['KKBOX','i-kk'],bc:['Bandcamp','i-bc']};
   const norm=v=>v==='ytm'?'yt':v;
   const pfs=[...document.querySelectorAll('.pf')];if(!pfs.length)return;
-  const HASKK=pfs.some(p=>p.dataset.kk);
+  const HASKK=pfs.some(p=>p.dataset.kk), HASBC=pfs.some(p=>p.dataset.bc);
   let pref='';try{pref=norm(localStorage.getItem(KEY)||'')}catch(e){}
   if(!PN[pref])pref='';
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1335,7 +1336,8 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
     const pf=btn.closest('.pf'), t=titleOf(pf);
     let h='<p class="pfm-h">這次用其他平台開啟</p>';
     /* KKBOX rows only on lists that already have KKBOX links (they are being added list by list) */
-    ['sp','am','yt'].concat(HASKK?['kk']:[]).forEach(k=>{const u=pf.dataset[k];
+    /* Bandcamp rows only on lists whose source gives Bandcamp pages; not offered as a default platform */
+    ['sp','am','yt'].concat(HASKK?['kk']:[],HASBC?['bc']:[]).forEach(k=>{const u=pf.dataset[k];
       h+=u?`<a class="pfm-i" role="menuitem" href="${esc(u)}" target="_blank" rel="noopener" aria-label="用 ${PN[k][0]} 開啟：${esc(t)}">${ico(k)}${PN[k][0]}<small>↗</small></a>`
           :`<span class="pfm-i off" role="menuitem" aria-disabled="true">${ico(k)}${PN[k][0]}<small>沒有連結</small></span>`});
     h+='<hr><p class="pfm-h">我的預設平台（所有清單）</p>';
