@@ -97,21 +97,104 @@ footer a{color:var(--accent)}
   .mk-site{grid-template-columns:auto minmax(0,1fr)}.mk-site .cta{grid-column:1/-1;justify-self:start}
 }
 
-/* ---- V16.1 global navigation: 音樂獎 / 音樂節 / 榜單 on every page; 探索清單 menu on phones ---- */
+/* ---- V19.1 global navigation: 音樂獎 / 音樂節 / 榜單 buttons (desktop) and 探索清單 (≤800px) open the shared directory (nav.js) ---- */
 .top .in{position:relative}
 .secnav{display:flex;align-items:center;gap:4px}
-.secnav a{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap;transition:background-color .18s,color .18s}
-.secnav a:hover,.secnav a.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent)}
+.navbtn{display:inline-flex;align-items:center;gap:4px;padding:8px 10px 8px 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:800;line-height:1.5;white-space:nowrap;cursor:pointer;transition:background-color .18s,color .18s}
+.navbtn svg{width:14px;height:14px;color:var(--muted);transition:transform .18s}
+.navbtn:hover,.navbtn.on,.navbtn[aria-expanded="true"]{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent)}
+.navbtn:hover svg,.navbtn.on svg,.navbtn[aria-expanded="true"] svg{color:currentColor}
+.navbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.navbtn:focus-visible,.xbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hx{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
 .xbtn{display:none;align-items:center;gap:5px;height:38px;padding:0 13px 0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .xbtn svg{width:15px;height:15px;transition:transform .18s}.xbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .xbtn:hover,.xbtn[aria-expanded="true"]{border-color:var(--brand)}
-.xmenu{position:absolute;z-index:40;right:var(--padR);top:calc(100% + 8px);width:min(260px,calc(100vw - 32px));padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(30,15,20,.16)}
-.xmenu a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:800}
-.xmenu a small{color:var(--muted);font-size:10.5px;font-weight:750;letter-spacing:.08em}
-.xmenu a:hover,.xmenu a:focus-visible,.xmenu a.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent);outline:none}
-.xmenu[hidden]{display:none}
-@media (max-width:620px){.top .secnav{display:none}.xbtn{display:inline-flex}}
+@media (max-width:800px){.top .secnav{display:none}.xbtn{display:inline-flex}}
+html.ld-lock,html.ld-lock body{overflow:hidden}
+html.ld-open .top{z-index:125}html.ld-open .top:not(.sticky){position:relative}   /* the category buttons stay clickable above the scrim */
+.ld-scrim{position:fixed;inset:0;z-index:115;background:rgba(20,16,22,.34);animation:sxi-fade .16s ease-out}
+.ld{position:fixed;z-index:120;top:var(--ldt,82px);left:0;right:0;margin:0 auto;width:min(1010px,calc(100vw - 36px));height:min(560px,calc(100dvh - var(--ldt,82px) - 14px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 64px rgba(30,15,20,.22);overflow:hidden;animation:ld-in .16s ease-out}
+@keyframes ld-in{from{opacity:.3}}
+:root[data-theme="dark"] .ld{box-shadow:0 24px 64px rgba(0,0,0,.55)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ld{box-shadow:0 24px 64px rgba(0,0,0,.55)}}
+.ld[hidden],.ld-scrim[hidden],.ld-body[hidden],.ld-res[hidden],.ld-clr[hidden]{display:none}
+.ld.srch{height:auto;max-height:calc(100dvh - var(--ldt,82px) - 14px)}
+.ld-top{flex:none;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ld-t{font-size:15px;font-weight:900;white-space:nowrap}
+.ld-find{position:relative;flex:1;min-width:0}
+.ld-find>svg{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--muted);pointer-events:none}
+.ld-find input{width:100%;height:40px;padding:0 40px 0 38px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;-webkit-appearance:none;appearance:none}
+.ld-find input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ld-find input::placeholder{color:var(--muted)}
+.ld-find input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.ld-clr,.ld-x{display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;cursor:pointer}
+.ld-clr{position:absolute;right:5px;top:50%;width:30px;height:30px;margin-top:-15px;background:transparent;color:var(--muted)}
+.ld-clr svg{width:15px;height:15px}.ld-clr:hover{background:var(--surface-2);color:var(--ink)}
+.ld-x{width:36px;height:36px;background:var(--surface-2);color:var(--ink)}
+.ld-x svg{width:17px;height:17px}.ld-x:hover{background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
+.ld-body{flex:1;min-height:0;display:grid;grid-template-columns:210px 300px minmax(0,1fr)}
+.ld-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+.ld-col:last-child{border-right:0}
+.ld-hd{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:14px 18px 11px;border-bottom:1px solid var(--line)}
+.ld-hd b{min-width:0;font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-hd small{flex:none;color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-sc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px}
+.ld-eds .ld-sc{padding:4px 0 10px;--rp:18px}
+.ld-cat,.ld-ser{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}
+.ld-cat+.ld-cat,.ld-ser+.ld-ser{margin-top:2px}
+.ld-cat:hover,.ld-ser:hover{background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
+.ld-cat[aria-pressed="true"],.ld-ser[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 16%,var(--surface));color:var(--accent)}
+.ld-cat b{flex:1;font-size:14px;font-weight:850}
+.ld-cat small,.ld-sm small{color:var(--muted);font-size:11px;font-weight:600}
+.ld-cat>svg,.ld-ser>svg{flex:none;width:15px;height:15px;color:var(--muted)}
+.ld-dot{display:block;flex:none;width:12px;height:12px;border-radius:4px;background:#FFD766}
+.t-fest .ld-dot{background:#E8D3FF}.t-chart .ld-dot{background:#BFEADB}
+.ld-th{display:block;flex:none;width:64px;height:40px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.ld-th img{display:block;width:100%;height:100%;object-fit:cover}
+.ld-sm{display:grid;gap:1px;flex:1;min-width:0}
+.ld-sm b{font-size:13.5px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld button:focus-visible,.ld a:focus-visible:not(.eds a){outline:2px solid var(--accent);outline-offset:-2px}
+.ld-res{flex:1;min-height:0;display:flex;flex-direction:column}
+.ld-rh{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line)}
+.ld-rh b{font-size:14px;font-weight:900}.ld-rc{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ld-rl{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 14px 14px;columns:2;column-gap:22px}
+.ld-grp{padding:10px 0 8px;break-inside:avoid}
+.ld-gh{display:flex;align-items:baseline;gap:10px;padding:2px 8px 8px}
+.ld-gh b{font-size:14px;font-weight:900}.ld-gh small{color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-grp .eds.full{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;--rp:12px}
+.ld-grp .eds.full li,.ld-grp .eds.full li:first-child{padding:0;background:none}
+.ld-grp .eds.full a{border:1px solid var(--line);border-radius:12px}
+.ld-none{column-span:all;margin:30px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+@media (min-width:801px) and (max-width:1099px){.ld-body{grid-template-columns:170px 250px minmax(0,1fr)}}
+@media (min-width:801px) and (max-width:900px){.ld-rl{columns:1}}
+/* phones: full-screen directory, one search field on top, category → series → lists as an accordion */
+.ld.m{inset:0;z-index:130;width:auto;height:auto;max-height:none;margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border:0;border-radius:0;box-shadow:none;background:var(--bg);animation:none}
+.ld.m .ld-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 16px 14px}
+.ld.m .ld-t{font-size:19px}
+.ld.m .ld-find{grid-column:1/-1;grid-row:2}
+.ld.m .ld-find input{height:48px;border-radius:13px;font-size:16px}
+.ld.m .ld-body{display:block;overflow:auto;overscroll-behavior:contain;padding:12px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ld-mc{margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ld-mct,.ld-mst{display:flex;align-items:center;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ld-mct{gap:12px;min-height:56px;padding:12px 14px}
+.ld-mct b{flex:1;font-size:15.5px;font-weight:900}
+.ld-mct small{color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-mct svg,.ld-mst svg{flex:none;width:17px;height:17px;color:var(--muted);transition:transform .18s}
+.ld-mct[aria-expanded="true"]{background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+.ld-mct[aria-expanded="true"] svg,.ld-mst[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ld-mcb{padding:0 12px 4px}
+.ld-ms+.ld-ms{border-top:1px solid var(--line)}
+.ld-mst{gap:11px;min-height:62px;padding:10px 2px}
+.ld-mst[aria-expanded="true"] .ld-sm b{color:var(--accent)}
+.ld.m .ld-th{width:72px;height:40px}
+.ld-mr{margin:0 0 10px 8px;border-left:2px solid color-mix(in srgb,var(--brand) 45%,transparent);--rp:12px}
+.ld-me{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:14px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:15px;font-weight:850}
+.ld-me small{color:var(--muted);font-size:10.5px;font-weight:750;letter-spacing:.08em}
+.ld.m .ld-rh{padding:12px 16px}
+.ld.m .ld-rl{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ld.m .ld-rl{columns:1}
+.ld.m .ld-grp .eds.full a{background:var(--surface)}
+@media (prefers-reduced-motion:reduce){.ld,.ld-scrim{animation:none!important}.ld-mct svg,.ld-mst svg,.navbtn svg{transition:none}}
 
 /* ---- status badges (data-driven: 最新 / 第 n 波) ---- */
 .new,.wave{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.55;vertical-align:2px;white-space:nowrap}
@@ -542,8 +625,23 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 .rs-c .rs-tx{padding:10px 0}
 @media (max-width:620px){.rs-c .rs-card{grid-template-columns:35% minmax(0,1fr) 15px;min-height:86px}.rs-c .rs-tx{padding:9px 0}}
 @media (max-width:374px){.rs-c .rs-card{grid-template-columns:35% minmax(0,1fr) 13px}}
-.resume .rs-list.rs-c{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:860px){.resume .rs-list.rs-c{grid-template-columns:minmax(0,1fr)}}
+/* V19.1 home 繼續聽: up to four in one row (two at 801–900px); phones scroll sideways, the next card peeking in */
+.resume{margin-bottom:34px}
+.resume .sh{min-height:0;margin-bottom:12px}
+.resume .sh h2{padding:0 2px;font-size:20px}
+.resume .rs-list.rs-c{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.resume .rs-c .rs-card{grid-template-columns:36% minmax(0,1fr) 14px;gap:0 10px;min-height:84px;padding:0 10px 0 0}
+.resume .rs-c .rs-tx{padding:9px 0}
+.resume .rs-c .rs-t{font-size:13.5px}
+.resume .rs-c .rs-n{margin:3px 0 6px;font-size:12px}
+.resume .rs-c .rs-chev,.resume .rs-c .rs-chev svg{width:14px;height:14px}
+@media (max-width:900px){.resume .rs-list.rs-c{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:800px){
+  .resume .rs-list.rs-c{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin-right:calc(-1 * var(--padR));padding:0 var(--padR) 4px 0;scrollbar-width:none}
+  .resume .rs-list.rs-c::-webkit-scrollbar{display:none}
+  .resume .rs-list.rs-c>li{flex:0 0 min(84%,340px);scroll-snap-align:start}
+  .resume .rs-list.rs-c>li:only-child{flex-basis:100%}
+}
 
 /* ===== V18.4 home 「大家在聽」 (ChatGPT V18.4 handoff): one card; desktop two columns split by a hairline, phones 近 7 天 / 累計 tabs ===== */
 .pop{margin:0 0 44px}
@@ -600,6 +698,37 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 .st-state i{display:block;width:7px;height:7px;border-radius:50%;background:currentColor}
 .st-state.on{color:var(--v-heard-text)}
 .dm-p{margin:-4px 0 10px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+/* ---- V19.1 大家在聽: Top-3 summary between 音樂獎 and 音樂節; 「查看全部」 opens the full board (近 7 天 / 累計) in a dialog ---- */
+.pop{margin:0 0 40px}
+.pop-sum{padding:16px 20px}
+.pop-sum .pop-hd{gap:8px;margin:0 0 10px}
+.pop-sum .pop-hd h2{font-size:20px;letter-spacing:-.03em}
+.pop-lbl{color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.pop-more{display:inline-flex;align-items:center;gap:1px;margin-left:auto;padding:6px 6px 6px 11px;border:0;border-radius:999px;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+.pop-more svg{width:16px;height:16px}.pop-more:hover{background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+.pop-more:focus-visible,.pop-dx:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pop-more[hidden]{display:none}
+.pop-mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pop-it.mini{grid-template-columns:22px minmax(0,1fr) auto;gap:10px;min-height:54px;padding:8px 12px 8px 12px;background:var(--bg);border-radius:12px}
+.pop-it.mini .pop-tx b,.pop-it.mini .pop-tx span{-webkit-line-clamp:1}
+.pop-dlg{width:min(760px,calc(100vw - 32px));max-height:min(86dvh,760px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(30,15,20,.25)}
+.pop-dlg::backdrop{background:rgba(20,16,22,.5)}
+.pop-dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.pop-dh h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.03em}
+.pop-dx{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.pop-dx svg{width:17px;height:17px}.pop-dx:hover{background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
+.pop-full{padding:14px 24px 18px}
+.pop-note{margin:12px 0 0;color:var(--muted);font-size:12px}
+@media (max-width:800px){
+  .pop{margin-bottom:30px}
+  .pop-sum{padding:14px 15px}
+  .pop-mini{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .pop-mini::-webkit-scrollbar{display:none}
+  .pop-mini>li{flex:0 0 min(80%,290px);scroll-snap-align:start}
+  .pop-dh{padding:14px 14px 11px 18px}.pop-full{padding:12px 15px 16px}
+}
+@media (max-width:420px){.pop-lbl{display:none}}
 
 /* home (V11) */
 :root{--lab-award:#FFD766;--lab-fest:#E8D3FF;--lab-chart:#BFEADB;--lab-ink:#24252B}
@@ -687,11 +816,11 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="i-rays" viewBox="0 0 20 20"><path d="M4 9.5L2.5 2.5M9 10.5l5-6M10.5 15.5l7-2" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></symbol><symbol id="i-ne" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
-<header class="top"><div class="in"><div class="bar"><a class="brandmark" href="/" aria-label="聆聽清單 by 22CS（回到首頁）"><img class="ico" src="/img/baby-coral-surprised.png" alt="" width="40" height="42"><span class="bm-t"><b>聆聽清單</b><span class="bm-by">by <img src="/img/22cs-wordmark-coral.svg" alt="22CS" width="42" height="12"></span></span></a><nav class="secnav" aria-label="內容分類"><a href="/#awards">音樂獎</a><a href="/#festivals">音樂節</a><a href="/#charts">榜單</a></nav><div class="hx"><button type="button" class="xbtn" aria-expanded="false" aria-controls="xmenu">探索清單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="mebtn" href="/me/" title="我的聆聽記錄" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.6l-6.5 3.9V5A1.5 1.5 0 0 1 7 3.5z"/><path d="m9.2 9.6 2 2 3.6-3.8"/></svg><span>我的聆聽記錄</span></a><button type="button" class="themebtn" aria-label="切換為深色主題" title="切換為深色主題"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div></div><nav class="xmenu" id="xmenu" aria-label="探索清單" hidden><a href="/#awards">音樂獎<small>AWARDS</small></a><a href="/#festivals">音樂節<small>FESTIVALS</small></a><a href="/#charts">榜單<small>CHARTS &amp; LISTS</small></a><a href="/me/">我的聆聽記錄<small>MY LISTENING</small></a></nav></div></header>
+<header class="top"><div class="in"><div class="bar"><a class="brandmark" href="/" aria-label="聆聽清單 by 22CS（回到首頁）"><img class="ico" src="/img/baby-coral-surprised.png" alt="" width="40" height="42"><span class="bm-t"><b>聆聽清單</b><span class="bm-by">by <img src="/img/22cs-wordmark-coral.svg" alt="22CS" width="42" height="12"></span></span></a><nav class="secnav" aria-label="探索清單"><button type="button" class="navbtn" data-ld="award" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">音樂獎<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="navbtn" data-ld="fest" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">音樂節<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="navbtn" data-ld="chart" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">榜單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><div class="hx"><button type="button" class="xbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">探索清單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="mebtn" href="/me/" title="我的聆聽記錄" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.6l-6.5 3.9V5A1.5 1.5 0 0 1 7 3.5z"/><path d="m9.2 9.6 2 2 3.6-3.8"/></svg><span>我的聆聽記錄</span></a><button type="button" class="themebtn" aria-label="切換為深色主題" title="切換為深色主題"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div></div></div></header>
 <header class="hero me-hero"><div class="in"><p class="eyebrow">My Listening Journal</p><div class="h1row me-h1"><h1>我的聆聽記錄</h1><span class="pop-a"><button type="button" class="ibtn js-pop" aria-expanded="false" aria-controls="meInfo" aria-label="記錄存在哪裡、怎麼備份"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.6v.2"/></svg></button><div class="ipop" id="meInfo" hidden><p class="ip-h">記錄存在哪裡？</p><p>你在各份清單標記的已聽、評分和筆記存在這台裝置的瀏覽器，不需要登入。開啟雲端同步後，會另外加密存一份在雲端，只有持有同步碼的裝置解得開。</p><p>已聽和評分會不記名地計入全站統計：只送出「某作品已聽 +1」「評分從幾分改成幾分」，伺服器只存總數，不含筆記，也不記錄是誰。可以在「資料管理」關閉。</p><p>清除瀏覽器資料、使用無痕模式，或一段時間沒有打開這個網站（Safari 可能會自動清理），記錄都可能消失。開啟「雲端同步」或定期「匯出備份」可以避免遺失。</p></div></span><div class="dm-a"><button type="button" class="dm-btn" id="dmBtn" aria-expanded="false" aria-controls="dmPanel" aria-haspopup="dialog"><svg class="dm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M6 8V5h12v3M5 8v12h14V8M9 13h6M9 17h4"/></svg>資料管理<span class="dm-dot" hidden aria-hidden="true"></span><span class="vh" id="dmSt"></span><svg class="dm-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="dm-panel" id="dmPanel" role="dialog" aria-modal="false" aria-labelledby="dmT" hidden><div class="dm-hd"><b id="dmT">資料管理</b><button type="button" class="dm-x" aria-label="關閉資料管理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><section class="dm-sec" id="meSync" aria-labelledby="dmSyH"><div class="dm-sh"><svg class="dm-si" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.4-10 7 7 0 0 1 13 2.2A4 4 0 0 1 18 18H7Z"/><path d="M9 14l3-3 3 3M12 11v6"/></svg><b id="dmSyH">雲端同步</b><span class="pop-a"><button type="button" class="pg-how js-pop" aria-expanded="false" aria-controls="syInfo" aria-label="雲端同步說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.6v.2"/></svg></button><div class="ipop" id="syInfo" hidden><p>開啟後會產生一組同步碼。在其他裝置輸入同步碼或掃描 QR code，就會自動保持同一份記錄。</p><p>記錄在你的瀏覽器裡先用同步碼加密才上傳，伺服器只存一包看不懂的資料，沒有帳號、email 或任何可辨識你的資訊。</p><p>同步碼就是鑰匙：拿到它的人能讀到你的記錄；弄丟了也沒有辦法找回。</p></div></span><span class="sy-st" id="syState" role="status" aria-live="polite"></span></div><div class="me-io sy-act" id="syAct"></div></section><div class="dm-div" aria-hidden="true"></div><section class="dm-sec" aria-labelledby="dmBkH"><div class="dm-sh"><svg class="dm-si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h16v4M5 9h14v10H5zM9 13h6"/></svg><b id="dmBkH">備份與還原</b><span class="pop-a"><button type="button" class="pg-how js-pop" aria-expanded="false" aria-controls="bkInfo" aria-label="備份與還原說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.6v.2"/></svg></button><div class="ipop" id="bkInfo" hidden><p>備份檔內含你的私人筆記，請妥善保管。</p><p>匯入前會先顯示檔案內容讓你確認；匯入會和這台裝置上現有的記錄合併：沒有的會加入，同一筆以較新的為準，不會刪除現有記錄。</p></div></span></div><div class="me-io" role="group" aria-label="備份"><button type="button" class="pg-btn" id="meExport"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>匯出備份</button><label class="pg-btn" id="meImportL"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg>匯入備份<input type="file" id="meImport" accept="application/json,.json" class="vh"></label></div><div class="me-imp" id="meImp" hidden><p id="meImpTx"></p><div class="pg-act"><button type="button" class="pg-btn pri" id="meImpGo">確認匯入</button><button type="button" class="pg-btn" id="meImpNo">取消</button></div></div></section><div class="dm-div" aria-hidden="true"></div><section class="dm-sec" id="meStat" aria-labelledby="dmStH"><div class="dm-sh"><svg class="dm-si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/></svg><b id="dmStH">匿名統計</b><span class="pop-a"><button type="button" class="pg-how js-pop" aria-expanded="false" aria-controls="stInfo" aria-label="匿名統計說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.6v.2"/></svg></button><div class="ipop" id="stInfo" hidden><p>匿名統計只使用「已聽」和「評分」：送出的是「某作品已聽 +1」「評分從幾分改成幾分」，不含筆記、同步碼或任何個人資料，伺服器只存總數。</p><p>任何公開數字至少要有 3 人；可以隨時選擇不參與。</p></div></span><span class="st-state" id="stState" role="status" aria-live="polite"><i aria-hidden="true"></i><span></span></span></div><div class="me-io" id="stAct"></div></section><p class="me-msg" id="meMsg" role="status" aria-live="polite"></p></div></div></div><section class="me-card" id="backup" aria-label="統計"><div class="me-stats" id="meStats" hidden></div><div class="me-none" id="meEmpty" hidden><p style="margin:0">這台裝置還沒有聆聽記錄。可以從清單開始，或在「資料管理」匯入之前的備份。</p><a class="pg-btn wash" href="/">探索清單</a></div><div class="me-err" id="meErr" hidden><p style="margin:0">這個瀏覽器目前無法讀取聆聽記錄（可能是無痕模式或封鎖了網站資料）。</p><button type="button" class="pg-btn" id="meRetry">重試</button></div></section><p class="me-msg me-pmsg" id="meNote" role="status" aria-live="polite"></p><section class="me-sec me-resume" id="meResume" hidden aria-labelledby="mrH"><h2 id="mrH">繼續聽</h2><ul class="rs-list rs-c"></ul></section></div></header><main class="me" id="me"><div class="in"><section class="me-sec" id="meWorks" aria-labelledby="mwH"><div class="me-h"><h2 id="mwH">評分與筆記</h2><div class="me-tools"><div class="seg" role="group" aria-label="篩選（可重疊）"><button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="rated" aria-pressed="false">已評分</button><button type="button" data-f="note" aria-pressed="false">有筆記</button></div><input type="search" class="wk-q" placeholder="搜尋作品、藝人或筆記" aria-label="搜尋評分與筆記"><label class="sortpill"><span class="vh">排序</span><select class="wk-sort" aria-label="排序"><option value="new">排序：最近更新</option><option value="hi">排序：評分高 → 低</option><option value="lo">排序：評分低 → 高</option></select></label></div></div><ul class="wk-list"></ul><div class="wk-none" hidden><p class="wk-nt" style="margin:0"></p><button type="button" class="pg-btn wk-clear" hidden>清除篩選</button></div></section><section class="me-sec me-resume" id="meDone" hidden aria-labelledby="mdH"><h2 id="mdH">已聽完</h2><ul class="rs-list rs-c"></ul></section><section class="me-sec me-danger" id="meClear" aria-labelledby="mcH"><h2 id="mcH">清除記錄</h2><p>會刪除這台裝置上的全部已聽、評分和筆記，無法復原。清除前建議先匯出備份。</p><button type="button" class="pg-btn danger" id="meWipe">清除這台裝置上的全部記錄</button></section></div></main>
 <footer><div class="in"><div class="mk-site"><a href="https://www.22cs.xyz/" target="_blank" rel="noopener" aria-label="22 世紀衛星"><img src="/img/22cs-wordmark-coral.svg" alt="22 世紀衛星" width="96" height="26"></a><p>聆聽清單是 22 世紀衛星的資料專題。</p><a class="cta" href="https://www.22cs.xyz/" target="_blank" rel="noopener">回到 22 世紀衛星主站 →</a></div></div></footer>
-<script src="/js/my.js?v=ea57af9e"></script>
-<script src="/js/nav.js?v=365664f1" defer></script>
+<script src="/js/my.js?v=532d7bfe"></script>
+<script src="/js/nav.js?v=d9962152" defer></script>
 <script>(function(){var r=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function eff(){return r.dataset.theme||(mq&&mq.matches?'dark':'light')}
 function sync(){document.querySelectorAll('.themebtn').forEach(function(b){var d=eff()==='dark';var l=d?'切換為淺色主題':'切換為深色主題';b.setAttribute('aria-label',l);b.title=l})}

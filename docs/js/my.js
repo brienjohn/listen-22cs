@@ -1210,6 +1210,26 @@
         };
         var a = col(res.week, '.pop-week'), b = col(res.all, '.pop-all');
         sec.hidden = !(a || b);
+        /* V19.1 summary: Top 3 on the page (近 7 天 when it has rows, else 累計); the full board above lives in the 查看全部 dialog */
+        var src = a ? res.week : res.all, top3 = (src || []).filter(function (x) { return IX[x.p] && IX[x.p][x.i]; }).slice(0, 3);
+        sec.querySelector('.pop-mini').innerHTML = top3.map(function (x, k) {
+          var it = IX[x.p][x.i];
+          return '<li><a class="pop-it mini" href="' + esc(x.p) + '" aria-label="第 ' + (k + 1) + ' 名：' + esc(it[0]) + (it[1] ? '，' + esc(it[1]) : '') + '，' + x.n + ' 人聽過">'
+            + '<span class="pop-k" aria-hidden="true">0' + (k + 1) + '</span>'
+            + '<span class="pop-tx" aria-hidden="true"><b>' + esc(it[0]) + '</b><span>' + esc(it[1] || label(x.p)) + '</span></span>'
+            + '<span class="pop-n" aria-hidden="true">' + x.n + ' <small>人</small></span></a></li>';
+        }).join('');
+        sec.querySelector('.pop-lbl').textContent = a ? '近 7 天最多人聽' : '最多人聽過 · 累計';
+        var rest = sec.querySelectorAll('.pop-list li').length, more = sec.querySelector('.pop-more'), dlg = sec.querySelector('.pop-dlg');
+        more.hidden = !(rest > top3.length || (a && b));
+        if (!more._wired && dlg && dlg.showModal) {
+          more._wired = true;
+          var shut = function () { if (dlg.open) dlg.close(); };
+          more.addEventListener('click', function () { dlg.showModal(); more.setAttribute('aria-expanded', 'true'); dlg.querySelector('.pop-dx').focus(); });
+          dlg.addEventListener('close', function () { more.setAttribute('aria-expanded', 'false'); more.focus(); });
+          dlg.querySelector('.pop-dx').addEventListener('click', shut);
+          dlg.addEventListener('click', function (e) { if (e.target === dlg) shut(); });   // backdrop
+        } else if (!dlg || !dlg.showModal) more.hidden = true;
         /* both lists → desktop shows them side by side, phones switch with 近 7 天 / 累計 tabs; one list → a single column, no tabs */
         var both = a && b, tabs = sec.querySelector('.pop-tabs'), cols = sec.querySelector('.pop-cols');
         cols.classList.toggle('one', !both); sec.classList.toggle('has-tabs', both); tabs.hidden = !both;
@@ -1236,7 +1256,7 @@
 
   window.L22S = { load: load, setHeard: setHeard, clearList: clearList, lists: lists, work: work, saveWork: saveWork, works: works, isFav: isFav, setFav: setFav, favs: favs,
     exportFile: exportFile, readFile: readFile, importFile: importFile, merge: merge, wipe: wipe, available: available, openReview: openReview,
-    renderResume: renderResume, stats: { on: statOn, set: statSetOn, list: statList, top: statTop, flush: statFlush }, shareList: shareList, shareWork: shareWork, starsHTML: starsHTML, fmtR: fmtR, rel: rel, esc: esc, onChange: function (f) { subs.push(f); },
+    renderResume: renderResume, stats: { on: statOn, set: statSetOn, list: statList, top: statTop, flush: statFlush }, shareList: shareList, shareWork: shareWork, starsHTML: starsHTML, fmtR: fmtR, rel: rel, esc: esc, focus: FOCUS, onChange: function (f) { subs.push(f); },
     sync: { info: syncInfo, now: syncNow, enable: syncEnable, peek: syncPeek, join: syncJoin, leave: syncLeave, del: syncDelete, norm: normCode, fmt: fmtCode } };
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();

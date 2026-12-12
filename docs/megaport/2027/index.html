@@ -109,21 +109,104 @@ footer a{color:var(--accent)}
   .mk-site{grid-template-columns:auto minmax(0,1fr)}.mk-site .cta{grid-column:1/-1;justify-self:start}
 }
 
-/* ---- V16.1 global navigation: 音樂獎 / 音樂節 / 榜單 on every page; 探索清單 menu on phones ---- */
+/* ---- V19.1 global navigation: 音樂獎 / 音樂節 / 榜單 buttons (desktop) and 探索清單 (≤800px) open the shared directory (nav.js) ---- */
 .top .in{position:relative}
 .secnav{display:flex;align-items:center;gap:4px}
-.secnav a{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap;transition:background-color .18s,color .18s}
-.secnav a:hover,.secnav a.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent)}
+.navbtn{display:inline-flex;align-items:center;gap:4px;padding:8px 10px 8px 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:800;line-height:1.5;white-space:nowrap;cursor:pointer;transition:background-color .18s,color .18s}
+.navbtn svg{width:14px;height:14px;color:var(--muted);transition:transform .18s}
+.navbtn:hover,.navbtn.on,.navbtn[aria-expanded="true"]{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent)}
+.navbtn:hover svg,.navbtn.on svg,.navbtn[aria-expanded="true"] svg{color:currentColor}
+.navbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.navbtn:focus-visible,.xbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hx{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
 .xbtn{display:none;align-items:center;gap:5px;height:38px;padding:0 13px 0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .xbtn svg{width:15px;height:15px;transition:transform .18s}.xbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .xbtn:hover,.xbtn[aria-expanded="true"]{border-color:var(--brand)}
-.xmenu{position:absolute;z-index:40;right:var(--padR);top:calc(100% + 8px);width:min(260px,calc(100vw - 32px));padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(30,15,20,.16)}
-.xmenu a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:800}
-.xmenu a small{color:var(--muted);font-size:10.5px;font-weight:750;letter-spacing:.08em}
-.xmenu a:hover,.xmenu a:focus-visible,.xmenu a.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent);outline:none}
-.xmenu[hidden]{display:none}
-@media (max-width:620px){.top .secnav{display:none}.xbtn{display:inline-flex}}
+@media (max-width:800px){.top .secnav{display:none}.xbtn{display:inline-flex}}
+html.ld-lock,html.ld-lock body{overflow:hidden}
+html.ld-open .top{z-index:125}html.ld-open .top:not(.sticky){position:relative}   /* the category buttons stay clickable above the scrim */
+.ld-scrim{position:fixed;inset:0;z-index:115;background:rgba(20,16,22,.34);animation:sxi-fade .16s ease-out}
+.ld{position:fixed;z-index:120;top:var(--ldt,82px);left:0;right:0;margin:0 auto;width:min(1010px,calc(100vw - 36px));height:min(560px,calc(100dvh - var(--ldt,82px) - 14px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 64px rgba(30,15,20,.22);overflow:hidden;animation:ld-in .16s ease-out}
+@keyframes ld-in{from{opacity:.3}}
+:root[data-theme="dark"] .ld{box-shadow:0 24px 64px rgba(0,0,0,.55)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ld{box-shadow:0 24px 64px rgba(0,0,0,.55)}}
+.ld[hidden],.ld-scrim[hidden],.ld-body[hidden],.ld-res[hidden],.ld-clr[hidden]{display:none}
+.ld.srch{height:auto;max-height:calc(100dvh - var(--ldt,82px) - 14px)}
+.ld-top{flex:none;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ld-t{font-size:15px;font-weight:900;white-space:nowrap}
+.ld-find{position:relative;flex:1;min-width:0}
+.ld-find>svg{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--muted);pointer-events:none}
+.ld-find input{width:100%;height:40px;padding:0 40px 0 38px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;-webkit-appearance:none;appearance:none}
+.ld-find input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ld-find input::placeholder{color:var(--muted)}
+.ld-find input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.ld-clr,.ld-x{display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;cursor:pointer}
+.ld-clr{position:absolute;right:5px;top:50%;width:30px;height:30px;margin-top:-15px;background:transparent;color:var(--muted)}
+.ld-clr svg{width:15px;height:15px}.ld-clr:hover{background:var(--surface-2);color:var(--ink)}
+.ld-x{width:36px;height:36px;background:var(--surface-2);color:var(--ink)}
+.ld-x svg{width:17px;height:17px}.ld-x:hover{background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
+.ld-body{flex:1;min-height:0;display:grid;grid-template-columns:210px 300px minmax(0,1fr)}
+.ld-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+.ld-col:last-child{border-right:0}
+.ld-hd{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:14px 18px 11px;border-bottom:1px solid var(--line)}
+.ld-hd b{min-width:0;font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-hd small{flex:none;color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-sc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px}
+.ld-eds .ld-sc{padding:4px 0 10px;--rp:18px}
+.ld-cat,.ld-ser{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}
+.ld-cat+.ld-cat,.ld-ser+.ld-ser{margin-top:2px}
+.ld-cat:hover,.ld-ser:hover{background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
+.ld-cat[aria-pressed="true"],.ld-ser[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 16%,var(--surface));color:var(--accent)}
+.ld-cat b{flex:1;font-size:14px;font-weight:850}
+.ld-cat small,.ld-sm small{color:var(--muted);font-size:11px;font-weight:600}
+.ld-cat>svg,.ld-ser>svg{flex:none;width:15px;height:15px;color:var(--muted)}
+.ld-dot{display:block;flex:none;width:12px;height:12px;border-radius:4px;background:#FFD766}
+.t-fest .ld-dot{background:#E8D3FF}.t-chart .ld-dot{background:#BFEADB}
+.ld-th{display:block;flex:none;width:64px;height:40px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.ld-th img{display:block;width:100%;height:100%;object-fit:cover}
+.ld-sm{display:grid;gap:1px;flex:1;min-width:0}
+.ld-sm b{font-size:13.5px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld button:focus-visible,.ld a:focus-visible:not(.eds a){outline:2px solid var(--accent);outline-offset:-2px}
+.ld-res{flex:1;min-height:0;display:flex;flex-direction:column}
+.ld-rh{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line)}
+.ld-rh b{font-size:14px;font-weight:900}.ld-rc{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ld-rl{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 14px 14px;columns:2;column-gap:22px}
+.ld-grp{padding:10px 0 8px;break-inside:avoid}
+.ld-gh{display:flex;align-items:baseline;gap:10px;padding:2px 8px 8px}
+.ld-gh b{font-size:14px;font-weight:900}.ld-gh small{color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-grp .eds.full{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;--rp:12px}
+.ld-grp .eds.full li,.ld-grp .eds.full li:first-child{padding:0;background:none}
+.ld-grp .eds.full a{border:1px solid var(--line);border-radius:12px}
+.ld-none{column-span:all;margin:30px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+@media (min-width:801px) and (max-width:1099px){.ld-body{grid-template-columns:170px 250px minmax(0,1fr)}}
+@media (min-width:801px) and (max-width:900px){.ld-rl{columns:1}}
+/* phones: full-screen directory, one search field on top, category → series → lists as an accordion */
+.ld.m{inset:0;z-index:130;width:auto;height:auto;max-height:none;margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border:0;border-radius:0;box-shadow:none;background:var(--bg);animation:none}
+.ld.m .ld-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 16px 14px}
+.ld.m .ld-t{font-size:19px}
+.ld.m .ld-find{grid-column:1/-1;grid-row:2}
+.ld.m .ld-find input{height:48px;border-radius:13px;font-size:16px}
+.ld.m .ld-body{display:block;overflow:auto;overscroll-behavior:contain;padding:12px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ld-mc{margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ld-mct,.ld-mst{display:flex;align-items:center;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ld-mct{gap:12px;min-height:56px;padding:12px 14px}
+.ld-mct b{flex:1;font-size:15.5px;font-weight:900}
+.ld-mct small{color:var(--muted);font-size:11.5px;font-weight:600}
+.ld-mct svg,.ld-mst svg{flex:none;width:17px;height:17px;color:var(--muted);transition:transform .18s}
+.ld-mct[aria-expanded="true"]{background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+.ld-mct[aria-expanded="true"] svg,.ld-mst[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ld-mcb{padding:0 12px 4px}
+.ld-ms+.ld-ms{border-top:1px solid var(--line)}
+.ld-mst{gap:11px;min-height:62px;padding:10px 2px}
+.ld-mst[aria-expanded="true"] .ld-sm b{color:var(--accent)}
+.ld.m .ld-th{width:72px;height:40px}
+.ld-mr{margin:0 0 10px 8px;border-left:2px solid color-mix(in srgb,var(--brand) 45%,transparent);--rp:12px}
+.ld-me{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:14px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:15px;font-weight:850}
+.ld-me small{color:var(--muted);font-size:10.5px;font-weight:750;letter-spacing:.08em}
+.ld.m .ld-rh{padding:12px 16px}
+.ld.m .ld-rl{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ld.m .ld-rl{columns:1}
+.ld.m .ld-grp .eds.full a{background:var(--surface)}
+@media (prefers-reduced-motion:reduce){.ld,.ld-scrim{animation:none!important}.ld-mct svg,.ld-mst svg,.navbtn svg{transition:none}}
 
 /* ---- status badges (data-driven: 最新 / 第 n 波) ---- */
 .new,.wave{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.55;vertical-align:2px;white-space:nowrap}
@@ -554,8 +637,23 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 .rs-c .rs-tx{padding:10px 0}
 @media (max-width:620px){.rs-c .rs-card{grid-template-columns:35% minmax(0,1fr) 15px;min-height:86px}.rs-c .rs-tx{padding:9px 0}}
 @media (max-width:374px){.rs-c .rs-card{grid-template-columns:35% minmax(0,1fr) 13px}}
-.resume .rs-list.rs-c{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:860px){.resume .rs-list.rs-c{grid-template-columns:minmax(0,1fr)}}
+/* V19.1 home 繼續聽: up to four in one row (two at 801–900px); phones scroll sideways, the next card peeking in */
+.resume{margin-bottom:34px}
+.resume .sh{min-height:0;margin-bottom:12px}
+.resume .sh h2{padding:0 2px;font-size:20px}
+.resume .rs-list.rs-c{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.resume .rs-c .rs-card{grid-template-columns:36% minmax(0,1fr) 14px;gap:0 10px;min-height:84px;padding:0 10px 0 0}
+.resume .rs-c .rs-tx{padding:9px 0}
+.resume .rs-c .rs-t{font-size:13.5px}
+.resume .rs-c .rs-n{margin:3px 0 6px;font-size:12px}
+.resume .rs-c .rs-chev,.resume .rs-c .rs-chev svg{width:14px;height:14px}
+@media (max-width:900px){.resume .rs-list.rs-c{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:800px){
+  .resume .rs-list.rs-c{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin-right:calc(-1 * var(--padR));padding:0 var(--padR) 4px 0;scrollbar-width:none}
+  .resume .rs-list.rs-c::-webkit-scrollbar{display:none}
+  .resume .rs-list.rs-c>li{flex:0 0 min(84%,340px);scroll-snap-align:start}
+  .resume .rs-list.rs-c>li:only-child{flex-basis:100%}
+}
 
 /* ===== V18.4 home 「大家在聽」 (ChatGPT V18.4 handoff): one card; desktop two columns split by a hairline, phones 近 7 天 / 累計 tabs ===== */
 .pop{margin:0 0 44px}
@@ -612,6 +710,37 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 .st-state i{display:block;width:7px;height:7px;border-radius:50%;background:currentColor}
 .st-state.on{color:var(--v-heard-text)}
 .dm-p{margin:-4px 0 10px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+/* ---- V19.1 大家在聽: Top-3 summary between 音樂獎 and 音樂節; 「查看全部」 opens the full board (近 7 天 / 累計) in a dialog ---- */
+.pop{margin:0 0 40px}
+.pop-sum{padding:16px 20px}
+.pop-sum .pop-hd{gap:8px;margin:0 0 10px}
+.pop-sum .pop-hd h2{font-size:20px;letter-spacing:-.03em}
+.pop-lbl{color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.pop-more{display:inline-flex;align-items:center;gap:1px;margin-left:auto;padding:6px 6px 6px 11px;border:0;border-radius:999px;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+.pop-more svg{width:16px;height:16px}.pop-more:hover{background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+.pop-more:focus-visible,.pop-dx:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pop-more[hidden]{display:none}
+.pop-mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pop-it.mini{grid-template-columns:22px minmax(0,1fr) auto;gap:10px;min-height:54px;padding:8px 12px 8px 12px;background:var(--bg);border-radius:12px}
+.pop-it.mini .pop-tx b,.pop-it.mini .pop-tx span{-webkit-line-clamp:1}
+.pop-dlg{width:min(760px,calc(100vw - 32px));max-height:min(86dvh,760px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(30,15,20,.25)}
+.pop-dlg::backdrop{background:rgba(20,16,22,.5)}
+.pop-dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.pop-dh h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.03em}
+.pop-dx{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.pop-dx svg{width:17px;height:17px}.pop-dx:hover{background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
+.pop-full{padding:14px 24px 18px}
+.pop-note{margin:12px 0 0;color:var(--muted);font-size:12px}
+@media (max-width:800px){
+  .pop{margin-bottom:30px}
+  .pop-sum{padding:14px 15px}
+  .pop-mini{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .pop-mini::-webkit-scrollbar{display:none}
+  .pop-mini>li{flex:0 0 min(80%,290px);scroll-snap-align:start}
+  .pop-dh{padding:14px 14px 11px 18px}.pop-full{padding:12px 15px 16px}
+}
+@media (max-width:420px){.pop-lbl{display:none}}
 
 :root{--gold:#D4A017;--pop:0 12px 40px rgba(20,20,28,.16);--side:236px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gold:#E0B43B;--pop:0 12px 40px rgba(0,0,0,.55)}}
@@ -1014,7 +1143,7 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16.5 4.5h3v3M19.5 4.5 13.6 10.4M4.5 19.5l5.9-5.9M16.5 19.5h3v-3M19.5 19.5l-15-15"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 11.5v7A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-7"/></symbol>
 </svg>
-<header class="top"><div class="in"><div class="bar"><a class="brandmark" href="/" aria-label="聆聽清單 by 22CS（回到首頁）"><img class="ico" src="/img/baby-coral-surprised.png" alt="" width="40" height="42"><span class="bm-t"><b>聆聽清單</b><span class="bm-by">by <img src="/img/22cs-wordmark-coral.svg" alt="22CS" width="42" height="12"></span></span></a><nav class="secnav" aria-label="內容分類"><a href="/#awards">音樂獎</a><a href="/#festivals" class=on>音樂節</a><a href="/#charts">榜單</a></nav><div class="hx"><button type="button" class="xbtn" aria-expanded="false" aria-controls="xmenu">探索清單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="mebtn" href="/me/" title="我的聆聽記錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.6l-6.5 3.9V5A1.5 1.5 0 0 1 7 3.5z"/><path d="m9.2 9.6 2 2 3.6-3.8"/></svg><span>我的聆聽記錄</span></a><button type="button" class="themebtn" aria-label="切換為深色主題" title="切換為深色主題"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div></div><nav class="xmenu" id="xmenu" aria-label="探索清單" hidden><a href="/#awards">音樂獎<small>AWARDS</small></a><a href="/#festivals" class=on>音樂節<small>FESTIVALS</small></a><a href="/#charts">榜單<small>CHARTS &amp; LISTS</small></a><a href="/me/">我的聆聽記錄<small>MY LISTENING</small></a></nav></div></header>
+<header class="top"><div class="in"><div class="bar"><a class="brandmark" href="/" aria-label="聆聽清單 by 22CS（回到首頁）"><img class="ico" src="/img/baby-coral-surprised.png" alt="" width="40" height="42"><span class="bm-t"><b>聆聽清單</b><span class="bm-by">by <img src="/img/22cs-wordmark-coral.svg" alt="22CS" width="42" height="12"></span></span></a><nav class="secnav" aria-label="探索清單"><button type="button" class="navbtn" data-ld="award" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">音樂獎<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="navbtn on" data-ld="fest" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">音樂節<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="navbtn" data-ld="chart" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">榜單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><div class="hx"><button type="button" class="xbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ldir">探索清單<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="mebtn" href="/me/" title="我的聆聽記錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.6l-6.5 3.9V5A1.5 1.5 0 0 1 7 3.5z"/><path d="m9.2 9.6 2 2 3.6-3.8"/></svg><span>我的聆聽記錄</span></a><button type="button" class="themebtn" aria-label="切換為深色主題" title="切換為深色主題"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div></div></div></header>
 <header class="hero">
   <div class="in">
     <div class="eyerow"><p class="eyebrow">Megaport Festival 2027</p><button type="button" class="swpill" data-sxi data-series="megaport" data-current="/megaport/2027/" aria-haspopup="dialog" aria-expanded="false" aria-controls="sxi" title="切換大港開唱的其他清單"><span>2027 年</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -1500,6 +1629,6 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
 })();
 </script>
 
-<script src="/js/nav.js" defer></script>
+<script src="/js/nav.js?v=83e24358" defer></script>
 </body>
 </html>
