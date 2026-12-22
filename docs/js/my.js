@@ -42,7 +42,7 @@
     catch (e) { alert('這台裝置的瀏覽器無法儲存記錄（可能是無痕模式或儲存空間已滿）。'); return false; }
     persist(); emit(); if (!applying) scheduleSync(); return true;
   }
-  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) emit(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'l22-visits' || e.key === null) emit(); });
 
   /* ---------- lists (已聽) ---------- */
   function setHeard(path, id, on, info) {
@@ -119,6 +119,38 @@
       var last = ids.reduce(function (m, k) { return Math.max(m, +h[k] || 0); }, +L.at || 0);
       return { p: p, title: L.title || p, t: t, n: n, u: L.u || '', c: (L.c || []).slice(0, 5), last: last, done: t > 0 && n >= t };
     }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.last - a.last; });
+  }
+
+  /* ---------- V20.1 瀏覽過的清單: localStorage "l22-visits" { "<list path>": { at: last opened ms, title, t, u, f: section id, fn: section name, fa: ms } }
+     Kept on this device only (not in backups or sync). Lets 繼續聽 show lists that were opened but not ticked yet, and lets a list page
+     open again at the section where the visitor left it. Newest 30 lists are kept. ---------- */
+  var VKEY = 'l22-visits';
+  function vload() { try { var v = JSON.parse(localStorage.getItem(VKEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+  function vsave(v) {
+    var ks = Object.keys(v).sort(function (a, b) { return (+v[b].at || 0) - (+v[a].at || 0); });
+    ks.slice(30).forEach(function (k) { delete v[k]; });
+    try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) {}
+  }
+  function visit(path, info) {
+    var v = vload(), o = v[path] || (v[path] = {});
+    o.at = Date.now(); if (info.title) o.title = info.title; if (info.t) o.t = info.t; if (info.u) o.u = info.u;
+    vsave(v);
+  }
+  function visitSec(path, id, name) {
+    var v = vload(), o = v[path]; if (!o) return;
+    if (id) { o.f = id; o.fn = name || ''; o.fa = Date.now(); } else { delete o.f; delete o.fn; delete o.fa; }
+    vsave(v);
+  }
+  function visited(path) { return vload()[path] || null; }
+  /* 繼續聽 = lists with progress (not finished) + lists only opened, newest activity first */
+  function resumeItems() {
+    var L = lists(), v = vload(), seen = {};
+    L.forEach(function (x) { seen[x.p] = 1; var o = v[x.p]; if (o && +o.at > x.last) x.last = +o.at; });
+    Object.keys(v).forEach(function (p) {
+      if (seen[p]) return; var o = v[p] || {};
+      L.push({ p: p, title: o.title || p, t: +o.t || 0, n: 0, u: o.u || '', c: [], last: +o.at || 0, done: false, open: true });
+    });
+    return L.sort(function (a, b) { return b.last - a.last; });
   }
 
   /* ---------- works (評分 · 筆記) ---------- */
@@ -254,7 +286,7 @@
   function importFile(file) { return readFile(file).then(function (r) { return merge(r.data); }); }
   function available() { try { var k = '__l22t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } }
 
-  function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} emit(); }
+  function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem(VKEY); } catch (e) {} emit(); }
 
   /* ---------- helpers ---------- */
   function rel(ts) {
@@ -378,14 +410,14 @@
   var FOCUS = { emerge: 88, fireball: 78, gima: 70, gma: 80, grammy: 85, mama: 68, megaport: 72, mercury: 66, pitchfork: 78, rollingstone: 74, vagabond: 76, wire: 66, rovingnation: 78, npr: 62, bandcamp: 16, billboard: 35 };
   function resumeCompact(x) {
     var pf = x.t ? Math.min(100, Math.round(x.n / x.t * 1000) / 10) : 0, slug = x.p.split('/')[1] || '';
-    return '<li><a class="rs-card" href="' + esc(x.p) + '" aria-label="' + esc(x.title + '，已聽 ' + x.n + ' / ' + x.t) + '">'
+    return '<li><a class="rs-card' + (x.open ? ' rs-open' : '') + '" href="' + esc(x.p) + '" aria-label="' + esc(x.title + (x.open ? '，' + rel(x.last) + '看過' : '，已聽 ' + x.n + ' / ' + x.t)) + '">'
       + '<span class="rs-art"><img src="/img/banners/' + esc(slug) + '-800.jpg" alt="" loading="lazy" width="800" height="200" style="object-position:' + (FOCUS[slug] || 75) + '% 50%" onerror="this.remove()"></span>'
-      + '<span class="rs-tx"><b class="rs-t">' + esc(x.title) + '</b><span class="rs-n"><b>' + x.n + '</b> / ' + x.t + '</span>'
+      + '<span class="rs-tx"><b class="rs-t">' + esc(x.title) + '</b><span class="rs-n">' + (x.open ? '看過 · ' + esc(rel(x.last)) : '<b>' + x.n + '</b> / ' + x.t) + '</span>'
       + '<span class="rs-bar" aria-hidden="true"><i style="width:' + pf + '%"></i></span></span>' + CHEV + '</a></li>';
   }
   function renderResume(sec, opt) {
     opt = opt || {};
-    var items = lists().filter(function (x) { return opt.done ? x.done : !x.done; });
+    var items = (opt.done ? lists() : resumeItems()).filter(function (x) { return opt.done ? x.done : !x.done; });
     if (opt.limit) items = items.slice(0, opt.limit);
     var ul = sec.querySelector('.rs-list');
     ul.innerHTML = items.map(ul.classList.contains('rs-c') ? resumeCompact : resumeHTML).join('');
@@ -1254,7 +1286,7 @@
     });
   }
 
-  window.L22S = { load: load, setHeard: setHeard, clearList: clearList, lists: lists, work: work, saveWork: saveWork, works: works, isFav: isFav, setFav: setFav, favs: favs,
+  window.L22S = { visit: visit, visitSec: visitSec, visited: visited, load: load, setHeard: setHeard, clearList: clearList, lists: lists, work: work, saveWork: saveWork, works: works, isFav: isFav, setFav: setFav, favs: favs,
     exportFile: exportFile, readFile: readFile, importFile: importFile, merge: merge, wipe: wipe, available: available, openReview: openReview,
     renderResume: renderResume, stats: { on: statOn, set: statSetOn, list: statList, top: statTop, flush: statFlush }, shareList: shareList, shareWork: shareWork, starsHTML: starsHTML, fmtR: fmtR, rel: rel, esc: esc, focus: FOCUS, onChange: function (f) { subs.push(f); },
     sync: { info: syncInfo, now: syncNow, enable: syncEnable, peek: syncPeek, join: syncJoin, leave: syncLeave, del: syncDelete, norm: normCode, fmt: fmtCode } };

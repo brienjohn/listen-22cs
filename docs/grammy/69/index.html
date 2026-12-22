@@ -585,6 +585,7 @@ html.sxi-lock,html.sxi-lock body{overflow:hidden}
 .rs-c .rs-n{margin:4px 0 6px;font-size:12px;font-weight:650}
 .rs-c .rs-n b{color:var(--ink);font-weight:800}
 .rs-c .rs-bar{height:4px;margin:0}
+.rs-open .rs-bar{visibility:hidden}
 .rs-c .rs-chev{width:18px;height:18px;justify-self:end}
 .rs-c .rs-chev svg{width:18px;height:18px}
 .rs-c .rs-card:hover .rs-chev{color:var(--v-accent-text)}
@@ -787,6 +788,13 @@ mark.hit{background:rgba(255,122,122,.34);color:inherit;border-radius:3px;box-sh
 .brandmark.sm{gap:9px}.brandmark.sm .ico{width:34px;height:auto;flex-basis:34px}.brandmark.sm b{font-size:18px}.brandmark.sm .bm-by{margin-top:4px;font-size:10px}.brandmark.sm .bm-by img{width:42px}
 .totop{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);background:var(--surface);border-radius:50%;color:var(--muted);cursor:pointer;flex-shrink:0}
 .totop:hover{color:var(--ink);border-color:var(--ink)}
+.rsm-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;box-shadow:var(--shadow-hi);transition:opacity .25s,transform .25s}
+.rsm-toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsm-toast b{font-weight:700}
+.rsm-toast button{flex-shrink:0;min-height:36px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.rsm-toast .rsm-top{padding:0 12px;background:color-mix(in srgb,var(--bg) 18%,transparent);font-weight:600}
+.rsm-toast .rsm-x{width:36px;font-size:20px;opacity:.75}
+.rsm-toast.out{opacity:0;transform:translate(-50%,8px)}
 .totop svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .totop span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .side-tools{display:grid;gap:10px;padding-bottom:20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
@@ -1302,6 +1310,7 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
   function mark(cat){
     if(!cat||cat===activeCat)return;
     activeCat=cat;
+    if(window.L22onSec)window.L22onSec(cat);
     const fid=cat.closest('.field').id;
     navF.forEach(li=>li.classList.toggle('on',li.querySelector('.nf').dataset.f===fid));
     let onLink=null;
@@ -1359,6 +1368,7 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
     place();const my=++jumpSeq,again=()=>{if(my===jumpSeq)place()};
     requestAnimationFrame(()=>requestAnimationFrame(again));setTimeout(again,250);
     if(c)mark(c)}
+  window.L22JUMP=jump;
   if(rail&&ov&&DN){
     rail.setAttribute('aria-valuemax',String(DN));setRail(0);
     const showRail=()=>{rail.classList.add('show');clearTimeout(dHideT);dHideT=setTimeout(()=>{if(!dmode&&document.activeElement!==rail)rail.classList.remove('show')},2200)};
@@ -1511,6 +1521,35 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cards=$('.nm[data-id]');
   const mine=()=>((S.load().lists[PATH]||{}).h)||{};
+  /* V20.1 remember this list (for 繼續聽 on the home page) and the section reached; opening it again later lands there.
+     Only on a fresh navigation without #hash (reload / back keep the browser's own scroll). 「從頭看」 in the toast undoes it. */
+  (function(){
+    if(!S.visit)return;
+    const prev=S.visited(PATH);S.visit(PATH,{title:TITLE,t:TOTAL,u:UNIT});
+    const catEls=[...document.querySelectorAll('section.cat')];
+    const firstCat=()=>catEls.find(c=>!c.hidden);
+    const nameOf=c=>{const h=c&&(c.querySelector('.ch h3')||c.querySelector('.ch'));return h?h.textContent.replace(/^\s*\d+\s*/,'').replace(/\s+/g,' ').trim().slice(0,40):''};
+    let ready=false,tm=0,pend=null;
+    const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{const c=pend;if(!c)return;S.visitSec(PATH,c===firstCat()?'':c.id,nameOf(c))},500)};
+    const arm=()=>{ready=true;if(pend)save()};
+    window.L22onSec=c=>{pend=c;if(ready)save()};
+    let nav='navigate';try{const e=performance.getEntriesByType('navigation')[0];if(e)nav=e.type}catch(e){}
+    const el=prev&&prev.f&&document.getElementById(prev.f);
+    if(nav!=='navigate'||location.hash||!el||el.hidden||el===firstCat()||!window.L22JUMP){setTimeout(arm,800);return}
+    try{history.scrollRestoration='manual'}catch(e){}
+    const go=()=>{if(window.scrollY>150||el.hidden){arm();return}window.L22JUMP(prev.f);setTimeout(arm,800);toast(nameOf(el))};
+    if(document.readyState==='complete')requestAnimationFrame(go);else window.addEventListener('load',()=>requestAnimationFrame(go),{once:true});
+    function toast(nm){
+      const t=document.createElement('div');t.className='rsm-toast';t.setAttribute('role','status');
+      t.innerHTML='<span>'+(nm?'上次看到：<b></b>':'回到上次看到的地方')+'</span><button type="button" class="rsm-top">從頭看</button><button type="button" class="rsm-x" aria-label="關閉">×</button>';
+      if(nm)t.querySelector('b').textContent=nm;
+      document.body.appendChild(t);
+      let gone=false;const hide=()=>{if(gone)return;gone=true;t.classList.add('out');setTimeout(()=>t.remove(),300)};
+      t.querySelector('.rsm-top').addEventListener('click',()=>{pend=null;clearTimeout(tm);window.scrollTo({top:0,behavior:'instant'});S.visitSec(PATH,'');hide()});
+      t.querySelector('.rsm-x').addEventListener('click',hide);
+      setTimeout(hide,7000);
+    }
+  })();
   const coverOf=c=>{const i=c.querySelector('.art img');if(!i)return '';try{return new URL(i.getAttribute('src'),location.href).pathname}catch(e){return ''}};
   const info=c=>({wk:c.dataset.w,ti:((c.querySelector('h4')||{}).textContent||'').trim(),ar:((c.querySelector('.by')||{}).textContent||'').trim(),k:c.dataset.k,img:coverOf(c),from:PATH,fromT:TITLE});
   function setHeard(c,on){S.setHeard(PATH,c.dataset.id,on,{t:TOTAL,title:TITLE,u:UNIT,img:coverOf(c)})}
