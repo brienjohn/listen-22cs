@@ -1522,10 +1522,11 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
   const cards=$('.nm[data-id]');
   const mine=()=>((S.load().lists[PATH]||{}).h)||{};
   /* V20.1 remember this list (for 繼續聽 on the home page) and the section reached; opening it again later lands there.
-     Only on a fresh navigation without #hash (reload / back keep the browser's own scroll). 「從頭看」 in the toast undoes it. */
+     Only on a fresh navigation without #hash (reload / back keep the browser's own scroll). 「從頭看」 in the toast undoes it.
+     V20.2: synced across devices with the rest of the records (my.js "l22-visits"). */
   (function(){
     if(!S.visit)return;
-    const prev=S.visited(PATH);S.visit(PATH,{title:TITLE,t:TOTAL,u:UNIT});
+    S.visit(PATH,{title:TITLE,t:TOTAL,u:UNIT});
     const catEls=[...document.querySelectorAll('section.cat')];
     const firstCat=()=>catEls.find(c=>!c.hidden);
     const nameOf=c=>{const h=c&&(c.querySelector('.ch h3')||c.querySelector('.ch'));return h?h.textContent.replace(/^\s*\d+\s*/,'').replace(/\s+/g,' ').trim().slice(0,40):''};
@@ -1534,11 +1535,14 @@ a.pfm-i:hover,a.pfm-i:focus-visible,button.pfm-i:hover,button.pfm-i:focus-visibl
     const arm=()=>{ready=true;if(pend)save()};
     window.L22onSec=c=>{pend=c;if(ready)save()};
     let nav='navigate';try{const e=performance.getEntriesByType('navigation')[0];if(e)nav=e.type}catch(e){}
-    const el=prev&&prev.f&&document.getElementById(prev.f);
-    if(nav!=='navigate'||location.hash||!el||el.hidden||el===firstCat()||!window.L22JUMP){setTimeout(arm,800);return}
-    try{history.scrollRestoration='manual'}catch(e){}
-    const go=()=>{if(window.scrollY>150||el.hidden){arm();return}window.L22JUMP(prev.f);setTimeout(arm,800);toast(nameOf(el))};
-    if(document.readyState==='complete')requestAnimationFrame(go);else window.addEventListener('load',()=>requestAnimationFrame(go),{once:true});
+    if(nav!=='navigate'||location.hash||!window.L22JUMP){setTimeout(arm,800);return}
+    /* wait for the page to load and (when sync is on) the first sync, at most 1.5 s, so a section read on another device counts */
+    const loaded=new Promise(r=>{if(document.readyState==='complete')r();else window.addEventListener('load',()=>r(),{once:true})});
+    const synced=Promise.race([S.syncReady?S.syncReady():Promise.resolve(),new Promise(r=>setTimeout(r,1500))]);
+    Promise.all([loaded,synced]).then(()=>requestAnimationFrame(()=>{
+      const prev=S.visited(PATH), el=prev&&prev.f&&document.getElementById(prev.f);
+      if(!el||el.hidden||el===firstCat()||window.scrollY>150){arm();return}
+      window.L22JUMP(prev.f);setTimeout(arm,800);toast(nameOf(el))}));
     function toast(nm){
       const t=document.createElement('div');t.className='rsm-toast';t.setAttribute('role','status');
       t.innerHTML='<span>'+(nm?'上次看到：<b></b>':'回到上次看到的地方')+'</span><button type="button" class="rsm-top">從頭看</button><button type="button" class="rsm-x" aria-label="關閉">×</button>';

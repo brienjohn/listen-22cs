@@ -122,7 +122,8 @@
   }
 
   /* ---------- V20.1 瀏覽過的清單: localStorage "l22-visits" { "<list path>": { at: last opened ms, title, t, u, f: section id, fn: section name, fa: ms } }
-     Kept on this device only (not in backups or sync). Lets 繼續聽 show lists that were opened but not ticked yet, and lets a list page
+     V20.2: part of backups and cloud sync (payload.vis; merge: newest at per list, newest fa for the section — a cleared section
+     keeps fa so 「從頭看」 also travels). Lets 繼續聽 show lists that were opened but not ticked yet, and lets a list page
      open again at the section where the visitor left it. Newest 30 lists are kept. ---------- */
   var VKEY = 'l22-visits';
   function vload() { try { var v = JSON.parse(localStorage.getItem(VKEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -134,14 +135,28 @@
   function visit(path, info) {
     var v = vload(), o = v[path] || (v[path] = {});
     o.at = Date.now(); if (info.title) o.title = info.title; if (info.t) o.t = info.t; if (info.u) o.u = info.u;
-    vsave(v);
+    vsave(v); if (!applying) scheduleSync(8000);
   }
   function visitSec(path, id, name) {
     var v = vload(), o = v[path]; if (!o) return;
-    if (id) { o.f = id; o.fn = name || ''; o.fa = Date.now(); } else { delete o.f; delete o.fn; delete o.fa; }
-    vsave(v);
+    o.fa = Date.now(); if (id) { o.f = id; o.fn = name || ''; } else { delete o.f; delete o.fn; }
+    vsave(v); if (!applying) scheduleSync(8000);
   }
   function visited(path) { return vload()[path] || null; }
+  function vmerge(iv) {  // incoming visits (backup / cloud); validated like the rest of merge()
+    if (!iv || typeof iv !== 'object' || Array.isArray(iv)) return;
+    var v = vload(), ch = false;
+    Object.keys(iv).forEach(function (p) {
+      var I = iv[p]; if (!pathOk(p) || !I || typeof I !== 'object') return;
+      var a = tsOf(I.at); if (!a) return;
+      var o = v[p] || (v[p] = {}), t = Math.min(+I.t || 0, 1e5);
+      if (a > tsOf(o.at)) { o.at = a; if (I.title) o.title = str(I.title, 200); if (t > 0) o.t = t; if (I.u) o.u = str(I.u, 12); ch = true; }
+      else { if (!o.title && I.title) o.title = str(I.title, 200); if (!o.t && t > 0) o.t = t; if (!o.u && I.u) o.u = str(I.u, 12); }
+      var fa = tsOf(I.fa);
+      if (fa > tsOf(o.fa)) { o.fa = fa; if (typeof I.f === 'string' && idOk(I.f)) { o.f = I.f; o.fn = str(I.fn, 60); } else { delete o.f; delete o.fn; } ch = true; }
+    });
+    if (ch) vsave(v);
+  }
   /* 繼續聽 = lists with progress (not finished) + lists only opened, newest activity first */
   function resumeItems() {
     var L = lists(), v = vload(), seen = {};
@@ -190,7 +205,7 @@
   /* ---------- backup ---------- */
   function stamp() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   function exportFile() {
-    var d = load(); d.exportedAt = new Date().toISOString(); d.site = location.host;
+    var d = load(); d.vis = vload(); d.exportedAt = new Date().toISOString(); d.site = location.host;
     var blob = new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), a = doc.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'listen-22cs-backup-' + stamp() + '.json';
     doc.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -259,6 +274,7 @@
       d.favs[k] = { t: t, ti: str(f.ti, 300), ar: str(f.ar, 300), k: str(f.k, 12), img: pathOk(f.img) ? f.img : '', from: pathOk(f.from) ? f.from : '', fromT: str(f.fromT, 200) };
       nf++;
     });
+    vmerge(inc.vis);
     save(d);
     return { lists: nl, works: nw, favs: nf };
   }
@@ -687,7 +703,7 @@
       return pipe(pt, DecompressionStream);
     }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
   }
-  function payload() { var d = load(); return { v: 1, lists: d.lists, works: d.works, wx: d.wx || {}, favs: d.favs || {} }; }
+  function payload() { var d = load(); return { v: 1, lists: d.lists, works: d.works, wx: d.wx || {}, favs: d.favs || {}, vis: vload() }; }
   function stable(v) {
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
     if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + stable(v[k]); }).join(',') + '}';
@@ -726,7 +742,7 @@
             return unseal(j.blob, k.key).then(function (remote) {
               applying = true; try { merge(remote); } finally { applying = false; }
               var local = payload();
-              if (stable(local) === stable({ v: 1, lists: remote.lists || {}, works: remote.works || {}, wx: remote.wx || {}, favs: remote.favs || {} })) {
+              if (stable(local) === stable({ v: 1, lists: remote.lists || {}, works: remote.works || {}, wx: remote.wx || {}, favs: remote.favs || {}, vis: remote.vis || {} })) {
                 setSst({ rev: j.rev, at: Date.now(), err: '' }); return true;
               }
               return seal(local, k.key).then(function (blob) { return api('PUT', k.id, k.auth, { rev: j.rev, blob: blob }); }).then(function (p) {
@@ -780,9 +796,10 @@
     });
   }
   function syncInfo() { var s = sst(); return { on: !!s.code, code: s.code ? fmtCode(s.code) : '', at: s.at || 0, err: s.err || '', busy: syncBusy }; }
+  var bootRun = null;
   function syncBoot() {
     if (!sst().code) return;
-    syncNow();
+    bootRun = syncNow();
     doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible' && Date.now() - lastVis > 20000) { lastVis = Date.now(); syncNow(); } });
     window.addEventListener('online', function () { syncNow(); });
     window.addEventListener('pagehide', function () { if (syncTimer) { clearTimeout(syncTimer); syncNow(); } });
@@ -1286,7 +1303,7 @@
     });
   }
 
-  window.L22S = { visit: visit, visitSec: visitSec, visited: visited, load: load, setHeard: setHeard, clearList: clearList, lists: lists, work: work, saveWork: saveWork, works: works, isFav: isFav, setFav: setFav, favs: favs,
+  window.L22S = { syncReady: function () { return bootRun || Promise.resolve(false); }, visit: visit, visitSec: visitSec, visited: visited, load: load, setHeard: setHeard, clearList: clearList, lists: lists, work: work, saveWork: saveWork, works: works, isFav: isFav, setFav: setFav, favs: favs,
     exportFile: exportFile, readFile: readFile, importFile: importFile, merge: merge, wipe: wipe, available: available, openReview: openReview,
     renderResume: renderResume, stats: { on: statOn, set: statSetOn, list: statList, top: statTop, flush: statFlush }, shareList: shareList, shareWork: shareWork, starsHTML: starsHTML, fmtR: fmtR, rel: rel, esc: esc, focus: FOCUS, onChange: function (f) { subs.push(f); },
     sync: { info: syncInfo, now: syncNow, enable: syncEnable, peek: syncPeek, join: syncJoin, leave: syncLeave, del: syncDelete, norm: normCode, fmt: fmtCode } };
