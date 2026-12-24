@@ -66,8 +66,9 @@
   var WG = null, WM = null, WLOAD = false, linking = false;
   function loadWorks() {
     if (WLOAD || !window.fetch) return; WLOAD = true;
-    fetch('/js/works.json?v=bafa1196').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) {
+    fetch('/js/works.json?v=8179e5ad').then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) {
       if (!j || !j.p || !j.g) return;
+      MV = j.mv || null;
       WM = {}; j.p.forEach(function (p, i) { WM[p] = j.m[i] || []; });
       WG = j.g.map(function (g) { return g.map(function (m) { var p = j.p[m[0]], im = m[2] || ''; return { p: p, id: String(m[1]), img: im && im.charAt(0) !== '/' ? p + im : im }; }); });
       relink();
@@ -99,10 +100,39 @@
     });
     return ch;
   }
+  /* V20.3 works.json "mv" = replaced work keys (old → the key on the cards now). A rating / note / 收藏 kept under an old key moves to
+     the new one. If both exist they are combined: newest event first, the older one only fills an empty rating or note (then t + 1, so
+     the combined version wins on other devices). The old key gets a tombstone, so a sync or backup cannot bring it back. */
+  var MV = null;
+  function moveKeys(d) {  // mutates d; true when something changed
+    if (!MV) return false;
+    var ch = false, has = Object.prototype.hasOwnProperty;
+    Object.keys(d.works).forEach(function (o) {
+      if (!has.call(MV, o)) return;
+      var k = MV[o], a = d.works[o], b = d.works[k], dead = d.wx && +d.wx[k] || 0;
+      if (!d.wx) d.wx = {};
+      if (b) {
+        var nw = +b.t >= +a.t ? b : a, od = nw === a ? b : a, c = {}, q, fill = false;
+        for (q in nw) c[q] = nw[q];
+        if (!c.r && od.r) { c.r = od.r; fill = true; }
+        if (!c.n && od.n) { c.n = od.n; fill = true; }
+        c.c = Math.min(+a.c || +a.t, +b.c || +b.t); if (fill) c.t = +c.t + 1;
+        d.works[k] = c;
+      } else if (+a.t > dead) { d.works[k] = a; delete d.wx[k]; }
+      d.wx[o] = Math.max(+d.wx[o] || 0, +a.t || 0); delete d.works[o]; ch = true;
+    });
+    Object.keys(d.favs || {}).forEach(function (o) {
+      if (!has.call(MV, o)) return;
+      var k = MV[o], a = d.favs[o], b = d.favs[k];
+      if (!b || +a.t > +b.t) d.favs[k] = a;
+      delete d.favs[o]; ch = true;
+    });
+    return ch;
+  }
   function relink() {  // after works.json arrives, an import or a sync merge
     if (linking || !WG) return;
     linking = true;
-    try { var d = load(); if (linkWorks(d)) save(d); } finally { linking = false; }
+    try { var d = load(), mv = moveKeys(d); if (linkWorks(d) || mv) save(d); } finally { linking = false; }
   }
   subs.push(relink);
   loadWorks();
